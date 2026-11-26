@@ -1,0 +1,15 @@
+# Helm chart format version (v2 is required for Helm 3)
+apiVersion: v2
+
+# Name of this reusable base chart
+name: partyhub-service
+description: Shared base Helm chart for PartyHub microservices
+
+# 'application' means this chart deploys runnable workloads (vs. a 'library' chart)
+type: application
+
+# Chart version (bump this when changing templates in this chart)
+version: 0.1.0
+
+# Default version of the app being deployed (informational metadata)
+appVersion: "1.0.0"

@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Uses the Helm release name (e.g., stats-service) from _helpers.tpl
+  name: {{ include "partyhub-service.fullname" . }}
+  labels:
+    {{- include "partyhub-service.labels" . | nindent 4 }}
+spec:
+  # Number of Pod instances to keep running
+  replicas: {{ .Values.replicaCount }}
+  # Controls how Kubernetes replaces old Pods during updates
+  strategy:
+    type: {{ .Values.strategy.type }}
+    {{- if eq .Values.strategy.type "RollingUpdate" }}
+    rollingUpdate:
+      maxSurge: {{ .Values.strategy.rollingUpdate.maxSurge }}
+      maxUnavailable: {{ .Values.strategy.rollingUpdate.maxUnavailable }}
+    {{- end }}
+  # Tells the Deployment which Pods belong to it
+  selector:
+    matchLabels:
+      {{- include "partyhub-service.selectorLabels" . | nindent 6 }}
+  # Blueprint for each Pod created by this Deployment
+  template:
+    metadata:
+      labels:
+        # Must match spec.selector.matchLabels above
+        {{- include "partyhub-service.selectorLabels" . | nindent 8 }}
+    spec:
+      # Optional registry secret for pulling private GHCR images
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ include "partyhub-service.fullname" . }}
+          # Full container image reference (GitHub Actions bumps .Values.image.tag on each release)
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            # Named port 'http' referenced by the probes and Service below
+            - name: http
+              containerPort: {{ .Values.service.targetPort }}
+              protocol: TCP
+          # Optional individual environment variables
+          {{- with .Values.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # Optional ConfigMap/Secret bulk environment variable mounts
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # Restarts the container if /health stops responding
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.path }}
+              port: http
+            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          # Keeps traffic away from the Pod until /health returns 200 OK
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.readiness.path }}
+              port: http
+            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          # CPU and memory requests/limits from values.yaml
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
