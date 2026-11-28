@@ -1,0 +1,63 @@
+name: Reusable Service CI/CD
+
+on:
+  workflow_call:
+    inputs:
+      service_name:
+        required: true
+        type: string
+    secrets:
+      INFRA_REPO_TOKEN:
+        required: true
+
+jobs:
+  test-build-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout service repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies & run tests
+        run: |
+          npm ci
+          npm test
+
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/m7011e-partyhub/${{ inputs.service_name }}:${{ github.sha }}
+            ghcr.io/m7011e-partyhub/${{ inputs.service_name }}:latest
+
+      - name: Bump image tag in Infrastructure repo
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          git clone https://x-access-token:${{ secrets.INFRA_REPO_TOKEN }}@github.com/${{ github.repository_owner }}/Infrastructure.git infra
+          cd infra
+          sed -i "s|tag: \".*\"|tag: \"${{ github.sha }}\"|" values/${{ inputs.service_name }}.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add values/${{ inputs.service_name }}.yaml
+          git commit -m "chore(${{ inputs.service_name }}): bump image to ${{ github.sha }}"
+          git push
