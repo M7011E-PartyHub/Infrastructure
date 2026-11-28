@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-config
+  namespace: partyhub
+data:
+  # Main RabbitMQ broker configuration mounted to /etc/rabbitmq/rabbitmq.conf
+  rabbitmq.conf: |
+    # Allow non-localhost connections (required inside Kubernetes Pods)
+    loopback_users.guest = false
+    # Standard AMQP port for microservice publishers and consumers
+    listeners.tcp.default = 5672
+    # Port for the RabbitMQ Management Web UI and HTTP API
+    management.tcp.port = 15672
+    # Automatically import exchanges, queues, and bindings on every startup
+    load_definitions = /etc/rabbitmq/definitions.json
+
+  # Pre-declared RabbitMQ topology (JSON format—do not add comments inside the JSON):
+  # - Exchanges:
+  #     1. partyhub.events (topic, durable): Main event bus for all domain events
+  #     2. partyhub.dlx (fanout, durable): Dead Letter Exchange for failed/rejected messages
+  # - Queues (all durable so they survive broker restarts):
+  #     1. partyhub.dlq: Stores dead-lettered messages for inspection
+  #     2. stats.game-finished: Stats service consumer queue (routes failures to partyhub.dlx)
+  #     3. stats.user-deleted: Stats service GDPR consumer queue (routes failures to partyhub.dlx)
+  #     4. content.user-deleted: Content service GDPR consumer queue (routes failures to partyhub.dlx)
+  # - Bindings:
+  #     * partyhub.dlx -> partyhub.dlq (all failed messages)
+  #     * partyhub.events (game.finished) -> stats.game-finished
+  #     * partyhub.events (user.deleted) -> stats.user-deleted & content.user-deleted
+  definitions.json: |
+    {
+      "exchanges": [
+        {
+          "name": "partyhub.events",
+          "vhost": "/",
+          "type": "topic",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        },
+        {
+          "name": "partyhub.dlx",
+          "vhost": "/",
+          "type": "fanout",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        }
+      ],
+      "queues": [
+        {
+          "name": "partyhub.dlq",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {}
+        },
+        {
+          "name": "stats.game-finished",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-dead-letter-exchange": "partyhub.dlx"
+          }
+        },
+        {
+          "name": "stats.user-deleted",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-dead-letter-exchange": "partyhub.dlx"
+          }
+        },
+        {
+          "name": "content.user-deleted",
+          "vhost": "/",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-dead-letter-exchange": "partyhub.dlx"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "source": "partyhub.dlx",
+          "vhost": "/",
+          "destination": "partyhub.dlq",
+          "destination_type": "queue",
+          "routing_key": "",
+          "arguments": {}
+        },
+        {
+          "source": "partyhub.events",
+          "vhost": "/",
+          "destination": "stats.game-finished",
+          "destination_type": "queue",
+          "routing_key": "game.finished",
+          "arguments": {}
+        },
+        {
+          "source": "partyhub.events",
+          "vhost": "/",
+          "destination": "stats.user-deleted",
+          "destination_type": "queue",
+          "routing_key": "user.deleted",
+          "arguments": {}
+        },
+        {
+          "source": "partyhub.events",
+          "vhost": "/",
+          "destination": "content.user-deleted",
+          "destination_type": "queue",
+          "routing_key": "user.deleted",
+          "arguments": {}
+        }
+      ]
+    }

@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+# StatefulSet is used instead of Deployment so the Pod keeps a stable hostname (rabbitmq-0),
+# which RabbitMQ's internal Mnesia database requires to reconnect to persisted data after restarts
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  namespace: partyhub
+  labels:
+    app: rabbitmq
+spec:
+  # Links this StatefulSet to the rabbitmq Service for stable network identity
+  serviceName: rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+    spec:
+      containers:
+        - name: rabbitmq
+          # Alpine-based RabbitMQ 3.13 image with the Management Web UI plugin pre-installed
+          image: rabbitmq:3.13-management-alpine
+          ports:
+            - name: amqp
+              containerPort: 5672
+            - name: management
+              containerPort: 15672
+          # Loads RABBITMQ_DEFAULT_USER and RABBITMQ_DEFAULT_PASS as environment variables
+          envFrom:
+            - secretRef:
+                name: rabbitmq-credentials
+          volumeMounts:
+            # Persistent disk mount so durable queues and messages survive Pod restarts
+            - name: rabbitmq-data
+              mountPath: /var/lib/rabbitmq
+            # subPath mounts individual files without overwriting other files in /etc/rabbitmq
+            - name: rabbitmq-config
+              mountPath: /etc/rabbitmq/rabbitmq.conf
+              subPath: rabbitmq.conf
+            - name: rabbitmq-config
+              mountPath: /etc/rabbitmq/definitions.json
+              subPath: definitions.json
+          # Liveness probe: restarts the container if the RabbitMQ broker stops responding
+          livenessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "ping"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+          # Readiness probe: marks the Pod ready to receive Service traffic once RabbitMQ is up
+          readinessProbe:
+            exec:
+              command: ["rabbitmq-diagnostics", "-q", "check_running"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 10
+          # Modest CPU/memory limits so RabbitMQ shares the single Ubuntu VM cleanly with other services
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        # References the ConfigMap holding rabbitmq.conf and definitions.json
+        - name: rabbitmq-config
+          configMap:
+            name: rabbitmq-config
+  # Automatically creates a PersistentVolumeClaim (rabbitmq-data-rabbitmq-0)
+  # backed by K3s's built-in local-path storage provisioner
+  volumeClaimTemplates:
+    - metadata:
+        name: rabbitmq-data
+      spec:
+        # ReadWriteOnce allows the single RabbitMQ Pod to mount the volume read-write
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 1Gi
