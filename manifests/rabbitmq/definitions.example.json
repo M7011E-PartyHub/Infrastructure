@@ -1,0 +1,38 @@
+{
+  "vhosts": [
+    { "name": "/" }
+  ],
+  "users": [
+    {
+      "name": "partyhub",
+      "password_hash": "REPLACE_WITH_RABBITMQCTL_HASH_PASSWORD",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "partyhub",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    { "name": "partyhub.events", "vhost": "/", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "partyhub.dlx", "vhost": "/", "type": "fanout", "durable": true, "auto_delete": false, "internal": false, "arguments": {} }
+  ],
+  "queues": [
+    { "name": "partyhub.dlq", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "stats.game-finished", "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "partyhub.dlx" } },
+    { "name": "stats.user-deleted", "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "partyhub.dlx" } },
+    { "name": "content.user-deleted", "vhost": "/", "durable": true, "auto_delete": false, "arguments": { "x-dead-letter-exchange": "partyhub.dlx" } }
+  ],
+  "bindings": [
+    { "source": "partyhub.dlx", "vhost": "/", "destination": "partyhub.dlq", "destination_type": "queue", "routing_key": "", "arguments": {} },
+    { "source": "partyhub.events", "vhost": "/", "destination": "stats.game-finished", "destination_type": "queue", "routing_key": "game.finished", "arguments": {} },
+    { "source": "partyhub.events", "vhost": "/", "destination": "stats.user-deleted", "destination_type": "queue", "routing_key": "user.deleted", "arguments": {} },
+    { "source": "partyhub.events", "vhost": "/", "destination": "content.user-deleted", "destination_type": "queue", "routing_key": "user.deleted", "arguments": {} }
+  ]
+}
