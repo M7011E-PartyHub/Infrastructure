@@ -59,6 +59,11 @@ def load_env():
     return env
 
 
+def lower_headers(headers):
+    """Header names are case-insensitive (HTTP/2 sends them lowercase), so normalise them."""
+    return {k.lower(): v for k, v in headers.items()}
+
+
 def http(method, url, data=None, headers=None, form=False):
     body = None
     hdrs = dict(headers or {})
@@ -72,9 +77,9 @@ def http(method, url, data=None, headers=None, form=False):
     req = urllib.request.Request(url, data=body, headers=hdrs, method=method)
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status, dict(resp.headers), resp.read()
+            return resp.status, lower_headers(resp.headers), resp.read()
     except urllib.error.HTTPError as err:
-        return err.code, dict(err.headers), err.read()
+        return err.code, lower_headers(err.headers), err.read()
     except urllib.error.URLError as err:
         return 0, {}, str(err).encode()
 
@@ -161,7 +166,7 @@ def main():
         status, headers, raw = http("POST", f"{KC_URL}/admin/realms/{REALM}/users", payload, auth)
         check("Temporary user created", status == 201, f"HTTP {status} {raw[:120].decode(errors='ignore') if status != 201 else ''}")
         if status == 201:
-            user_id = headers.get("Location", "").rstrip("/").rsplit("/", 1)[-1]
+            user_id = headers.get("location", "").rstrip("/").rsplit("/", 1)[-1]
             try:
                 status, body = get_token(REALM, CLIENT, name, temp_pass)
                 token = body.get("access_token")
