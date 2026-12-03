@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  # Creates an internal DNS name inside the partyhub namespace (e.g., stats-service)
+  name: {{ include "partyhub-service.fullname" . }}
+  labels:
+    {{- include "partyhub-service.labels" . | nindent 4 }}
+spec:
+  # ClusterIP exposes this Service only inside the K3s cluster
+  type: {{ .Values.service.type }}
+  ports:
+    # Port callers connect to (default 80) -> forwarded to the container's named 'http' port
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  # Routes traffic only to healthy Pods matching this service's selector labels
+  selector:
+    {{- include "partyhub-service.selectorLabels" . | nindent 4 }}

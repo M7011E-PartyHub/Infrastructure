@@ -1,0 +1,19 @@
+# Service-specific container image in GitHub Container Registry
+image:
+  repository: ghcr.io/m7011e-partyhub/stats-service
+  # Updated automatically by GitHub Actions on every merge to main in stats-service
+  tag: "0.1.0"
+
+# Container port that stats-service listens on (overrides default 3000)
+service:
+  targetPort: 3005
+
+# Service-specific environment variables
+env:
+  - name: PORT
+    value: "3005"
+
+# Injects RABBITMQ_URL from the stats-service-secrets Kubernetes Secret
+envFrom:
+  - secretRef:
+      name: stats-service-secrets

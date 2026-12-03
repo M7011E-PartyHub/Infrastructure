@@ -1,0 +1,67 @@
+# Default number of Pods per microservice (2 enables zero-downtime rolling updates)
+replicaCount: 2
+
+# Container image settings (overridden per service in values/<service>.yaml)
+image:
+  repository: ghcr.io/YOUR_ORG/service-name
+  tag: "latest"
+  # Pulls from registry only if the image tag isn't already cached on the K3s node
+  pullPolicy: IfNotPresent
+
+# Credentials for private container registries (leave empty if GHCR packages are public)
+imagePullSecrets: []
+# - name: ghcr-secret
+
+# Internal Kubernetes Service networking
+service:
+  # ClusterIP keeps the service private inside the cluster (not exposed directly to the internet)
+  type: ClusterIP
+  # Port other services use when calling http://<service-name>
+  port: 80
+  # Port the Node.js/TypeScript app listens on inside the container
+  targetPort: 3000
+
+# Deployment update strategy for zero-downtime releases
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    # Allow 1 extra Pod above replicaCount while rolling out a new version
+    maxSurge: 1
+    # Never terminate an old Pod until a new Pod passes its readiness probe
+    maxUnavailable: 0
+
+# Kubernetes health checks (every microservice must expose GET /health returning 200 OK)
+probes:
+  # Liveness: restarts the container if it hangs or crashes
+  liveness:
+    path: /health
+    initialDelaySeconds: 15   # Wait before first check so Node.js can finish booting
+    periodSeconds: 20          # Check every 20 seconds
+    timeoutSeconds: 3          # Fail the check if no response within 3 seconds
+    failureThreshold: 3        # Restart after 3 consecutive failures
+  # Readiness: removes the Pod from Service traffic until it is ready to handle requests
+  readiness:
+    path: /health
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# Modest CPU/memory limits so all services + DBs + RabbitMQ fit on one Ubuntu VM
+resources:
+  requests:                    # Guaranteed minimum resources reserved on the node
+    cpu: 50m                   # 0.05 of a CPU core
+    memory: 64Mi
+  limits:                      # Hard cap to prevent one runaway service from starving the VM
+    cpu: 250m                  # 0.25 of a CPU core
+    memory: 256Mi
+
+# Plain key-value environment variables injected into the container
+env: []
+# - name: NODE_ENV
+#   value: production
+
+# Bulk-inject all keys from existing ConfigMaps or Secrets as environment variables
+envFrom: []
+# - secretRef:
+#     name: stats-service-secrets
