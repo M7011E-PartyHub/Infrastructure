@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: partyhub
+  labels:
+    app: rabbitmq
+spec:
+  # ClusterIP keeps RabbitMQ internal to the K3s cluster (not exposed to the internet).
+  # Microservices in the partyhub namespace connect via CoreDNS at amqp://rabbitmq:5672
+  type: ClusterIP
+  ports:
+    # AMQP protocol port for publishing/consuming events
+    - name: amqp
+      port: 5672
+      targetPort: amqp
+    # Management Web UI port (accessed locally via kubectl port-forward)
+    - name: management
+      port: 15672
+      targetPort: management
+  # Routes traffic to any Pod labeled app: rabbitmq
+  selector:
+    app: rabbitmq
