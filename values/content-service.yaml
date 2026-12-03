@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/m7011e-partyhub/content-service
+  tag: "latest"
+service:
+  targetPort: 3004
+env:
+  - name: PORT
+    value: "3004"
+  - name: RABBITMQ_URL
+    value: "amqp://partyhub:password@rabbitmq:5672"

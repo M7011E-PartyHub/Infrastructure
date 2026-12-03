@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/m7011e-partyhub/room-service
+  tag: "latest"
+service:
+  targetPort: 3002
+env:
+  - name: PORT
+    value: "3002"
+  - name: REDIS_URL
+    value: "redis://redis:6379"
