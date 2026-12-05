@@ -1,0 +1,75 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partyhub-ingress
+  namespace: partyhub
+  # Task 7 (TLS) will add cert-manager and HTTPS redirect annotations here
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: YOUR_DOMAIN
+      http:
+        paths:
+          # Keycloak authentication
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+
+          # WebSocket traffic (Traefik supports WS Upgrade headers natively)
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: game-service
+                port:
+                  number: 80
+
+          # Backend REST APIs (/api/*)
+          - path: /api/users
+            pathType: Prefix
+            backend:
+              service:
+                name: user-service
+                port:
+                  number: 80
+          - path: /api/rooms
+            pathType: Prefix
+            backend:
+              service:
+                name: room-service
+                port:
+                  number: 80
+          - path: /api/games
+            pathType: Prefix
+            backend:
+              service:
+                name: game-service
+                port:
+                  number: 80
+          - path: /api/content
+            pathType: Prefix
+            backend:
+              service:
+                name: content-service
+                port:
+                  number: 80
+          - path: /api/stats
+            pathType: Prefix
+            backend:
+              service:
+                name: stats-service
+                port:
+                  number: 80
+
+          # React frontend (catch-all must be matched after more specific prefixes)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
