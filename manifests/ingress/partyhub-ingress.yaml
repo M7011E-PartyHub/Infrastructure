@@ -7,7 +7,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: YOUR_DOMAIN
+    - host: group-16-m7011e-ltu.se
       http:
         paths:
           # Keycloak authentication
