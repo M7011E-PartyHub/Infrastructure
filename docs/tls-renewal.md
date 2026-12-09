@@ -53,7 +53,7 @@ kubectl --kubeconfig ~/.kube/config get certificaterequest,order,challenge -n pa
 
 ### Verify Live HTTPS & Expiry From Any Machine
 ```bash
-curl -I [https://group-16-m7011e-ltu.se/](https://group-16-m7011e-ltu.se/)
+curl -I https://group-16-m7011e-ltu.se/
 openssl s_client -connect group-16-m7011e-ltu.se:443 -servername group-16-m7011e-ltu.se </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates
 ```
 
