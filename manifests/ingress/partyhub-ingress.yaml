@@ -1,11 +1,33 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  name: partyhub-http-redirect
+  namespace: partyhub
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: partyhub-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: group-16-m7011e-ltu.se
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
   name: partyhub-ingress
   namespace: partyhub
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    traefik.ingress.kubernetes.io/router.middlewares: partyhub-redirect-https@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
 spec:
   ingressClassName: traefik
   tls:
@@ -16,7 +38,15 @@ spec:
     - host: group-16-m7011e-ltu.se
       http:
         paths:
-          - path: /auth
+          # Keycloak: expose only the partyhub realm and static assets (blocks /auth/admin & master realm)
+          - path: /auth/realms/partyhub
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+          - path: /auth/resources
             pathType: Prefix
             backend:
               service:
