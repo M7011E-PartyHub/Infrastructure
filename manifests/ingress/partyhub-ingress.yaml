@@ -1,0 +1,104 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partyhub-http-redirect
+  namespace: partyhub
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: partyhub-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: group-16-m7011e-ltu.se
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: partyhub-ingress
+  namespace: partyhub
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - group-16-m7011e-ltu.se
+      secretName: partyhub-prod-tls
+  rules:
+    - host: group-16-m7011e-ltu.se
+      http:
+        paths:
+          # Keycloak: expose only the partyhub realm and static assets (blocks /auth/admin & master realm)
+          - path: /auth/realms/partyhub
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+          - path: /auth/resources
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: game-service
+                port:
+                  number: 80
+          - path: /api/users
+            pathType: Prefix
+            backend:
+              service:
+                name: user-service
+                port:
+                  number: 80
+          - path: /api/rooms
+            pathType: Prefix
+            backend:
+              service:
+                name: room-service
+                port:
+                  number: 80
+          - path: /api/games
+            pathType: Prefix
+            backend:
+              service:
+                name: game-service
+                port:
+                  number: 80
+          - path: /api/content
+            pathType: Prefix
+            backend:
+              service:
+                name: content-service
+                port:
+                  number: 80
+          - path: /api/stats
+            pathType: Prefix
+            backend:
+              service:
+                name: stats-service
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
