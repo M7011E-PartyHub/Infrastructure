@@ -1,12 +1,16 @@
 image:
   repository: ghcr.io/m7011e-partyhub/game-service
   tag: "latest"
+
 service:
   targetPort: 3003
+
 env:
   - name: PORT
     value: "3003"
   - name: REDIS_URL
     value: "redis://redis:6379"
-  - name: RABBITMQ_URL
-    value: "amqp://partyhub:password@rabbitmq:5672"
+
+envFrom:
+  - secretRef:
+      name: game-service-secrets
