@@ -1,0 +1,28 @@
+# Adds the User service to the local environment:
+#   docker compose -f docker-compose.yml -f docker-compose.user-service.yml up -d --build user-service
+services:
+  user-service:
+    build: ../../../user-service   # the user-service repo cloned next to Infrastructure (~/user-service)
+    container_name: partyhub-user-service
+    environment:
+      PORT: "3001"
+      # Tokens carry this issuer (the realm sets frontendUrl to it, whichever host asked for the token)...
+      KEYCLOAK_ISSUER: http://localhost:8080/realms/partyhub
+      # ...but inside the compose network Keycloak is reached by its container name
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/partyhub/protocol/openid-connect/certs
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: partyhub
+      KEYCLOAK_GUEST_CLIENT_SECRET: ${KEYCLOAK_GUEST_CLIENT_SECRET:-dev-guest-secret-change-me}
+      CORS_ORIGINS: http://localhost:5173
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/userdb
+      RUN_MIGRATIONS: "true"
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
