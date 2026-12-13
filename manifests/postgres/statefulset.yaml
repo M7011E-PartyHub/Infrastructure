@@ -17,7 +17,6 @@ spec:
         app: postgres
     spec:
       securityContext:
-        securityContext:
         runAsUser: 70
         runAsGroup: 70
         fsGroup: 70
