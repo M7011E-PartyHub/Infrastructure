@@ -1,0 +1,32 @@
+# Values for the shared base chart (charts/partyhub-service), User service.
+# IMPORTANT: the key names below follow the usual layout of the base chart. Compare them with
+# charts/partyhub-service/values.yaml and rename anything that differs before merging.
+nameOverride: user-service
+image:
+  repository: ghcr.io/m7011e-partyhub/user-service
+  tag: latest            # CI replaces it with the commit tag after each merge
+  pullPolicy: IfNotPresent
+replicaCount: 2
+service:
+  port: 3001
+ingress:
+  path: /api/users     # Traefik routes this prefix to the service
+containerPort: 3001
+probes:
+  readiness: { path: /health, port: 3001 }
+  liveness: { path: /health, port: 3001 }
+resources:
+  requests: { cpu: 50m, memory: 96Mi }
+  limits: { cpu: 300m, memory: 256Mi }
+env:
+  PORT: "3001"
+  # Must equal the "iss" claim of the tokens: the public Keycloak URL as the cluster exposes it.
+  KEYCLOAK_ISSUER: https://group-16-m7011e-ltu.se/auth/realms/partyhub
+  KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/partyhub/protocol/openid-connect/certs
+  AUTO_HIDE_REPORTS: "3"
+secretEnv:               # created once by hand: kubectl -n partyhub create secret generic user-service ...
+  DATABASE_URL: { secretName: user-service, key: DATABASE_URL }
+  RABBITMQ_URL: { secretName: user-service, key: RABBITMQ_URL }
+  # User service only: Keycloak admin access for guest accounts and account deletion.
+  KEYCLOAK_ADMIN_PASSWORD: { secretName: user-service, key: KEYCLOAK_ADMIN_PASSWORD }
+  KEYCLOAK_GUEST_CLIENT_SECRET: { secretName: user-service, key: KEYCLOAK_GUEST_CLIENT_SECRET }

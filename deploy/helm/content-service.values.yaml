@@ -1,0 +1,29 @@
+# Values for the shared base chart (charts/partyhub-service), Content service.
+# IMPORTANT: the key names below follow the usual layout of the base chart. Compare them with
+# charts/partyhub-service/values.yaml and rename anything that differs before merging.
+nameOverride: content-service
+image:
+  repository: ghcr.io/m7011e-partyhub/content-service
+  tag: latest            # CI replaces it with the commit tag after each merge
+  pullPolicy: IfNotPresent
+replicaCount: 2
+service:
+  port: 3002
+ingress:
+  path: /api/content     # Traefik routes this prefix to the service
+containerPort: 3002
+probes:
+  readiness: { path: /health, port: 3002 }
+  liveness: { path: /health, port: 3002 }
+resources:
+  requests: { cpu: 50m, memory: 96Mi }
+  limits: { cpu: 300m, memory: 256Mi }
+env:
+  PORT: "3002"
+  # Must equal the "iss" claim of the tokens: the public Keycloak URL as the cluster exposes it.
+  KEYCLOAK_ISSUER: https://group-16-m7011e-ltu.se/auth/realms/partyhub
+  KEYCLOAK_JWKS_URI: http://keycloak:8080/realms/partyhub/protocol/openid-connect/certs
+  AUTO_HIDE_REPORTS: "3"
+secretEnv:               # created once by hand: kubectl -n partyhub create secret generic content-service ...
+  DATABASE_URL: { secretName: content-service, key: DATABASE_URL }
+  RABBITMQ_URL: { secretName: content-service, key: RABBITMQ_URL }
