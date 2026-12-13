@@ -37,3 +37,5 @@ Useful URLs for the services:
 ```bash
 docker compose down -v
 ```
+### Keycloak Realm Import (`--import-realm`)
+> **Note:** Keycloak's `--import-realm` only imports `manifests/keycloak/realm-partyhub.json` on initial bootstrap when the `partyhub` realm does not exist yet. Subsequent changes to the `keycloak-realm` ConfigMap will not update the running realm—apply updates via the Keycloak Admin Console (port-forwarded) or by re-importing into a fresh `keycloak` database. See [`docs/secrets.md`](docs/secrets.md) for the required Kubernetes Secrets.
