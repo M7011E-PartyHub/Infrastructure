@@ -10,7 +10,10 @@ env:
     value: "3003"
   - name: REDIS_URL
     value: "redis://redis:6379"
-
+  - name: JWKS_URI
+    value: "http://keycloak:8080/auth/realms/partyhub/protocol/openid-connect/certs"
+  - name: JWT_ISSUER
+    value: "https://group-16-m7011e-ltu.se/auth/realms/partyhub"
 envFrom:
   - secretRef:
       name: game-service-secrets
