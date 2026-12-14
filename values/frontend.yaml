@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/m7011e-partyhub/frontend
+  tag: "latest"
+service:
+  targetPort: 80
+probes:
+  liveness:
+    path: /
+  readiness:
+    path: /

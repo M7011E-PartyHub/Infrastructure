@@ -1,0 +1,143 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: user-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-PartyHub/Infrastructure.git
+    targetRevision: main
+    path: charts/partyhub-service
+    helm:
+      valueFiles:
+        - ../../values/user-service.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: partyhub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: room-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-PartyHub/Infrastructure.git
+    targetRevision: main
+    path: charts/partyhub-service
+    helm:
+      valueFiles:
+        - ../../values/room-service.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: partyhub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: game-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-PartyHub/Infrastructure.git
+    targetRevision: main
+    path: charts/partyhub-service
+    helm:
+      valueFiles:
+        - ../../values/game-service.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: partyhub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: content-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-PartyHub/Infrastructure.git
+    targetRevision: main
+    path: charts/partyhub-service
+    helm:
+      valueFiles:
+        - ../../values/content-service.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: partyhub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: stats-service
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-PartyHub/Infrastructure.git
+    targetRevision: main
+    path: charts/partyhub-service
+    helm:
+      valueFiles:
+        - ../../values/stats-service.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: partyhub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frontend
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/M7011E-PartyHub/Infrastructure.git
+    targetRevision: main
+    path: charts/partyhub-service
+    helm:
+      valueFiles:
+        - ../../values/frontend.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: partyhub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

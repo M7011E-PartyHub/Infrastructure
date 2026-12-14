@@ -1,0 +1,14 @@
+image:
+  repository: ghcr.io/m7011e-partyhub/content-service
+  tag: "latest"
+
+service:
+  targetPort: 3004
+
+env:
+  - name: PORT
+    value: "3004"
+
+envFrom:
+  - secretRef:
+      name: content-service-secrets
