@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/m7011e-partyhub/room-service
-  tag: "latest"
+  tag: "f70426b91c79af15ea045f2b49ac3c6393e49142"
 service:
   targetPort: 3002
 env:
