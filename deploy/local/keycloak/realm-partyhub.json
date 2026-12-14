@@ -35,11 +35,13 @@
       },
       {
         "name": "offline_access",
-        "description": "${role_offline-access}"
+        "description": "${role_offline-access}",
+        "composite": false
       },
       {
         "name": "uma_authorization",
-        "description": "${role_uma_authorization}"
+        "description": "${role_uma_authorization}",
+        "composite": false
       },
       {
         "name": "default-roles-partyhub",
@@ -63,9 +65,15 @@
   },
   "defaultRole": {
     "name": "default-roles-partyhub",
-    "description": "${role_default-roles}",
+    "description": "Default roles for PartyHub users",
     "composite": true,
-    "clientRole": false
+    "composites": {
+      "realm": [
+        "offline_access",
+        "uma_authorization",
+        "player"
+      ]
+    }
   },
   "clients": [
     {
@@ -89,6 +97,21 @@
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "partyhub-guest",
+      "name": "PartyHub guest accounts (used by the User service backend)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "dev-guest-secret-change-me",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "attributes": {
+        "access.token.lifespan": "7200"
       }
     }
   ],
@@ -167,6 +190,22 @@
         "player",
         "admin"
       ]
+    },
+    {
+      "username": "service-account-partyhub-guest",
+      "enabled": true,
+      "serviceAccountClientId": "partyhub-guest",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "view-realm"
+        ]
+      }
     }
-  ]
+  ],
+  "attributes": {
+    "frontendUrl": "http://localhost:8080"
+  }
 }
