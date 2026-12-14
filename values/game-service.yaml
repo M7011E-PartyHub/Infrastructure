@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/m7011e-partyhub/game-service
-  tag: "latest"
+  tag: "5c70e58266b67ffd5865498e238a5c464975b2b5"
 
 service:
   targetPort: 3003
