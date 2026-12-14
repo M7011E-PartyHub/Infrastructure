@@ -8,6 +8,12 @@ service:
 env:
   - name: PORT
     value: "3004"
+  - name: KEYCLOAK_ISSUER
+    value: "https://group-16-m7011e-ltu.se/auth/realms/partyhub"
+  - name: KEYCLOAK_JWKS_URI
+    value: "http://keycloak:8080/auth/realms/partyhub/protocol/openid-connect/certs"
+  - name: AUTO_HIDE_REPORTS
+    value: "3"
 
 envFrom:
   - secretRef:
