@@ -16,7 +16,7 @@ services:
       rabbitmq:
         condition: service_started
     environment:
-      PORT: "3002"
+      PORT: "3004"
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/contentdb
       # The tokens carry the public issuer (realm frontendUrl); the keys are read through the internal name.
       KEYCLOAK_ISSUER: http://localhost:8080/realms/partyhub
@@ -24,4 +24,4 @@ services:
       RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
       AUTO_HIDE_REPORTS: "3"
     ports:
-      - "127.0.0.1:3002:3002"
+      - "127.0.0.1:3004:3004"
