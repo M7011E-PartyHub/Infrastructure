@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/m7011e-partyhub/frontend
-  tag: "latest"
+  tag: "e45a10d859ef297678303325e6d3d503877aad81"
 service:
   targetPort: 80
 probes:
