@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/m7011e-partyhub/user-service
-  tag: "latest"
+  tag: "561e7ad4e9cf53aa92c2e32b92246542d8c2affa"
 
 service:
   targetPort: 3001
