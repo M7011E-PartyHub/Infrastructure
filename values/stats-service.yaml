@@ -2,7 +2,7 @@
 image:
   repository: ghcr.io/m7011e-partyhub/stats-service
   # Updated automatically by GitHub Actions on every merge to main in stats-service
-  tag: "172df2114fd28af6655eb159471f25433c926a6f"
+  tag: "<KEEP_YOUR_EXISTING_TAG_HERE>"
 
 # Container port that stats-service listens on (overrides default 3000)
 service:
@@ -12,8 +12,12 @@ service:
 env:
   - name: PORT
     value: "3005"
+  - name: JWKS_URI
+    value: "http://keycloak:8080/auth/realms/partyhub/protocol/openid-connect/certs"
+  - name: JWT_ISSUER
+    value: "https://group-16-m7011e-ltu.se/auth/realms/partyhub"
 
-# Injects RABBITMQ_URL from the stats-service-secrets Kubernetes Secret
+# Injects RABBITMQ_URL and DATABASE_URL from the stats-service-secrets Kubernetes Secret
 envFrom:
   - secretRef:
       name: stats-service-secrets
