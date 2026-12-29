@@ -54,11 +54,19 @@ prometheusOperator:
 kube-state-metrics:
   resources:
     requests:
-      cpu: 25m
-      memory: 32Mi
-    limits:
-      cpu: 100m
+      cpu: 50m
       memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  livenessProbe:
+    initialDelaySeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 5
+  readinessProbe:
+    initialDelaySeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 5
 
 prometheus-node-exporter:
   resources:

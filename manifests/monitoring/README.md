@@ -11,3 +11,4 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --create-namespace \
   --kubeconfig ~/.kube/config \
   -f values.yaml
+```
