@@ -21,3 +21,7 @@ env:
 envFrom:
   - secretRef:
       name: stats-service-secrets
+
+# Enable Prometheus scraping for stats-service (/metrics)
+metrics:
+  enabled: true
