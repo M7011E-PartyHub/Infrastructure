@@ -65,3 +65,10 @@ env: []
 envFrom: []
 # - secretRef:
 #     name: stats-service-secrets
+
+# Prometheus scraping via ServiceMonitor (opt-in per service once /metrics is exposed)
+metrics:
+  enabled: false
+  path: /metrics
+  interval: 15s
+  scrapeTimeout: 10s
