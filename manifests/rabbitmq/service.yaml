@@ -18,6 +18,10 @@ spec:
     - name: management
       port: 15672
       targetPort: management
+    # Prometheus metrics port (accessed locally via kubectl port-forward)
+    - name: metrics
+      port: 15692
+      targetPort: 15692
   # Routes traffic to any Pod labeled app: rabbitmq
   selector:
     app: rabbitmq
