@@ -14,6 +14,8 @@ env:
     value: "http://keycloak:8080/auth/realms/partyhub/protocol/openid-connect/certs"
   - name: JWT_ISSUER
     value: "https://group-16-m7011e-ltu.se/auth/realms/partyhub"
+  - name: CONTENT_SERVICE_URL
+    value: "http://content-service"
 envFrom:
   - secretRef:
       name: game-service-secrets

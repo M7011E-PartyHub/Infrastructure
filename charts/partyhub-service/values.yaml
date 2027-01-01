@@ -72,3 +72,8 @@ metrics:
   path: /metrics
   interval: 15s
   scrapeTimeout: 10s
+
+# PodDisruptionBudget for zero-downtime voluntary disruptions (only rendered when replicaCount > 1)
+pdb:
+  enabled: true
+  minAvailable: 1
