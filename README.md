@@ -11,7 +11,7 @@ Central Kubernetes (K3s), Helm, CI/CD, Argo CD, and local development repository
 | Repository | Responsibility |
 | --- | --- |
 | [`Infrastructure`](https://github.com/M7011E-PartyHub/Infrastructure) | Shared Helm chart, K3s manifests, Argo CD apps, reusable CI workflow, local Docker Compose, ops docs |
-| [`partyhub-events`](https://github.com/M7011E-PartyHub/partyhub-events) | Shared TypeScript RabbitMQ client (`@partyhub/events`) with typed envelopes, auto-reconnect, and idempotency |
+| [`partyhub-events`](https://github.com/M7011E-PartyHub/partyhub-events) | Shared TypeScript RabbitMQ client (`@partyhub/events`) with typed envelopes, publisher confirms, auto-reconnect, and idempotency |
 | [`frontend`](https://github.com/M7011E-PartyHub/frontend) | React + Vite + TypeScript SPA (Keycloak OIDC auth, game screens, stats UI) |
 | [`user-service`](https://github.com/M7011E-PartyHub/user-service) | User profiles, GDPR consent/export/deletion (`user.deleted` publisher) |
 | [`room-service`](https://github.com/M7011E-PartyHub/room-service) | 5-letter room codes, lobby REST API, Redis room state |
@@ -25,15 +25,18 @@ Central Kubernetes (K3s), Helm, CI/CD, Argo CD, and local development repository
 Infrastructure/
 ├── .github/workflows/service-ci.yml   # Reusable CI/CD workflow (test, build, push GHCR, bump Helm tag)
 ├── argocd/                            # Argo CD Application manifests & private-repo setup guide
-├── charts/partyhub-service/           # Shared base Helm chart (2 replicas, RollingUpdate, probes, limits)
+├── charts/partyhub-service/           # Shared base Helm chart (2 replicas, RollingUpdate, PDB, preStop, probes, limits, ServiceMonitor)
 ├── deploy/local/                      # Local Docker Compose (Postgres, Redis, RabbitMQ, Keycloak)
-├── docs/                              # Operational runbooks (TLS renewal, monitoring, resilience)
+├── docs/                              # Operational runbooks (TLS renewal, secrets, resilience evidence & screenshots)
 ├── manifests/
 │   ├── ingress/                       # Unified Traefik Ingress & HTTP-to-HTTPS redirect middleware
 │   ├── keycloak/                      # K3s Keycloak deployment & partyhub realm
+│   ├── monitoring/                    # Prometheus & Grafana (kube-prometheus-stack) values & access guide
 │   ├── postgres/                      # K3s PostgreSQL StatefulSet (keycloak, userdb, contentdb, statsdb)
 │   ├── rabbitmq/                      # K3s RabbitMQ StatefulSet, topology definitions, DLQ
 │   └── redis/                         # K3s Redis deployment
+├── scripts/
+│   └── chaos-test.sh                  # Chaos script deleting random microservice pods under load
 └── values/                            # Per-service Helm values (image tags auto-bumped by CI)
 ```
 
@@ -109,7 +112,7 @@ flowchart LR
     PG[("PostgreSQL<br/>(statsdb)")]
 
     subgraph StatsService ["stats-service (Node.js + TypeScript)"]
-        Routes["Express REST Routes<br/>/health, /docs,<br/>/api/stats/leaderboard,<br/>/api/stats/me/history"]
+        Routes["Express REST Routes<br/>/health, /metrics, /docs,<br/>/api/stats/leaderboard,<br/>/api/stats/me/history"]
         Auth["JWT Auth Middleware<br/>(JWKS Verification)"]
         Bus["@partyhub/events Client<br/>(stats.game-finished,<br/>stats.user-deleted)"]
         Idem["PostgresIdempotencyStore<br/>(processed_events)"]
@@ -140,9 +143,10 @@ flowchart LR
 ## Operations Documentation
 
 - **TLS & Certificate Renewal (REQ23):** [`docs/tls-renewal.md`](docs/tls-renewal.md)
+- **Kubernetes Secrets Setup:** [`docs/secrets.md`](docs/secrets.md)
 - **Argo CD Private Repo Setup:** [`argocd/README.md`](argocd/README.md)
-- **Monitoring (Prometheus & Grafana):** *Planned (Phase 4)*
-- **Resilience (Chaos & Zero-Downtime Evidence):** *Planned (Phase 5)*
+- **Monitoring (Prometheus & Grafana):** [`manifests/monitoring/README.md`](manifests/monitoring/README.md)
+- **Resilience (Chaos, Zero-Downtime & Durability Evidence):** [`docs/resilience.md`](docs/resilience.md) · [`scripts/chaos-test.sh`](scripts/chaos-test.sh)
 
 ---
 
@@ -198,5 +202,6 @@ Useful URLs for local services:
 ```bash
 docker compose down -v
 ```
+
 ### Keycloak Realm Import (`--import-realm`)
 > **Note:** Keycloak's `--import-realm` only imports `manifests/keycloak/realm-partyhub.json` on initial bootstrap when the `partyhub` realm does not exist yet. Subsequent changes to the `keycloak-realm` ConfigMap will not update the running realm—apply updates via the Keycloak Admin Console (port-forwarded) or by re-importing into a fresh `keycloak` database. See [`docs/secrets.md`](docs/secrets.md) for the required Kubernetes Secrets.
