@@ -2,7 +2,7 @@
 image:
   repository: ghcr.io/m7011e-partyhub/stats-service
   # Updated automatically by GitHub Actions on every merge to main in stats-service
-  tag: "7c777bef6cd9b859754aa501bae96a3b286869d8"
+  tag: "7bf22e6afbbef1b914124a604e9ab9c9fd309ec2"
 
 # Container port that stats-service listens on (overrides default 3000)
 service:
