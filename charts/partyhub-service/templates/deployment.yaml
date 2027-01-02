@@ -32,6 +32,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
       containers:
         - name: {{ include "partyhub-service.fullname" . }}
           # Full container image reference (GitHub Actions bumps .Values.image.tag on each release)
@@ -51,6 +52,13 @@ spec:
           {{- with .Values.envFrom }}
           envFrom:
             {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # Delay SIGTERM so Traefik removes the terminating Pod from Endpoints before the server closes
+          {{- if .Values.preStopSleepSeconds }}
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep {{ .Values.preStopSleepSeconds }}"]
           {{- end }}
           # Restarts the container if /health stops responding
           livenessProbe:

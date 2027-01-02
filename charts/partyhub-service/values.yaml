@@ -77,3 +77,7 @@ metrics:
 pdb:
   enabled: true
   minAvailable: 1
+
+# Graceful termination settings to avoid 502s during Traefik endpoint propagation
+terminationGracePeriodSeconds: 30
+preStopSleepSeconds: 5
